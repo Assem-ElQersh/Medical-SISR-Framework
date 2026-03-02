@@ -11,7 +11,6 @@ A production-grade **Medical Single Image Super-Resolution** framework implement
 - **Uncertainty quantification**: MC-Dropout, Deep Ensembles, and Conformal Prediction — required, not optional.
 - **Clinical metrics**: Dice, radiomics stability, lesion size error, ROI sharpness — not just PSNR/SSIM.
 - **Arbitrary scale**: MIASSR supports any `(sd, sh, sw)` at inference without retraining.
-- **4GB VRAM**: AMP + gradient accumulation + sliding-window inference throughout.
 - **Privacy**: No data leaves local infrastructure. DICOM anonymisation built in.
 
 ## Supported Modalities
