@@ -1,0 +1,51 @@
+# MRI — Medical GAN SR (controlled adversarial training)
+# GAN is isolated with hallucination monitoring. Use only after EDSR3D baseline.
+
+modality: mri
+voxel_spacing: [1.0, 1.0, 4.0]
+
+model:
+  name: medical_gan_sr
+  in_channels: 1
+  out_channels: 1
+  scale: [4, 1, 1]
+  features: 64
+  num_blocks: 16
+  num_ca_blocks: 4
+  dropout_p: 0.1
+  upsampler: voxel_shuffle
+  disc_features: 32
+  disc_layers: 3
+  use_freq_disc: true
+
+data:
+  root: data/ixi
+  patch_size_3d: 32
+  batch_size: 2
+  normalize: zscore
+
+losses:
+  pixel:
+    type: L1
+    weight: 1.0
+  ssim:
+    weight: 0.1
+  edge:
+    weight: 0.05
+  physics:
+    type: physics
+    weight: 0.3
+
+train:
+  trainer: gan
+  epochs: 150
+  grad_accum: 8
+  amp: true
+  gan:
+    g_lr: 2.0e-4
+    d_lr: 1.0e-4
+    adv_weight: 0.01
+    pixel_weight: 1.0
+    r1_weight: 10.0
+    d_steps: 1
+    hall_check_every: 5

@@ -1,0 +1,41 @@
+# MRI — Residual Dense Vision Transformer 3D
+# Transformer with dense inter-block connections for complex anatomical patterns.
+
+modality: mri
+voxel_spacing: [1.0, 1.0, 4.0]
+
+model:
+  name: rdvt3d
+  in_channels: 1
+  out_channels: 1
+  scale: [4, 1, 1]
+  dim: 60
+  num_blocks: 6
+  num_layers: 4
+  window_size: 4
+  num_heads: 4
+  ffn_expansion: 4
+  dropout: 0.0
+  upsampler: voxel_shuffle
+
+data:
+  root: data/ixi
+  patch_size_3d: 32
+  batch_size: 2
+  normalize: zscore
+
+losses:
+  pixel:
+    type: L1
+    weight: 1.0
+  ssim:
+    weight: 0.1
+  edge:
+    weight: 0.05
+
+train:
+  trainer: psnr
+  epochs: 200
+  lr: 2.0e-4
+  grad_accum: 8
+  amp: true

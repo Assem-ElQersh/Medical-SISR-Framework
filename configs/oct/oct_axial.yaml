@@ -1,0 +1,37 @@
+# Retinal OCT — Axial resolution enhancement (z-axis ×2)
+modality: oct
+voxel_spacing: [3.87, 3.87, 1.56]   # typical OCT: 3.87µm axial
+
+model:
+  name: edsr3d
+  in_channels: 1
+  out_channels: 1
+  scale: [2, 1, 1]    # axial (z) ×2
+  features: 64
+  num_blocks: 16
+  res_scale: 0.1
+  dropout_p: 0.1
+  upsampler: voxel_shuffle
+
+data:
+  root: data/primage
+  patch_size_3d: 32
+  batch_size: 4
+  normalize: zscore
+
+losses:
+  pixel:
+    type: L1
+    weight: 1.0
+  ssim:
+    weight: 0.1
+  physics:
+    type: physics
+    weight: 0.3
+
+train:
+  trainer: physics
+  epochs: 100
+  lr: 2.0e-4
+  grad_accum: 4
+  amp: true

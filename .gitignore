@@ -1,0 +1,41 @@
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# checkpoints & outputs
+checkpoints/
+runs/
+*.pt
+*.pth
+*.ckpt
+
+# data
+data/ixi/
+data/hcp/
+data/fastmri/
+data/luna16/
+data/lidc/
+data/oasis3/
+data/bbbc/
+data/primage/
+*.nii
+*.nii.gz
+*.dcm
+*.h5
+*.tif
+*.tiff
+
+# notebooks
+.ipynb_checkpoints/
+
+# env
+.env
+*.log
+results.csv

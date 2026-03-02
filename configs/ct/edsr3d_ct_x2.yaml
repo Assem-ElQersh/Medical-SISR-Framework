@@ -1,0 +1,40 @@
+# CT — EDSR3D ×2 isotropic reconstruction
+modality: ct
+voxel_spacing: [1.25, 0.7, 0.7]
+
+model:
+  name: edsr3d
+  in_channels: 1
+  out_channels: 1
+  scale: [2, 2, 2]
+  features: 64
+  num_blocks: 16
+  res_scale: 0.1
+  dropout_p: 0.1
+  upsampler: voxel_shuffle
+
+data:
+  root: data/luna16
+  patch_size_3d: 32
+  batch_size: 4
+  normalize: percentile
+  hu_window:
+    center: -400.0
+    width: 1500.0   # lung window
+
+losses:
+  pixel:
+    type: L1
+    weight: 1.0
+  ssim:
+    weight: 0.1
+  physics:
+    type: physics
+    weight: 0.3
+
+train:
+  trainer: physics
+  epochs: 100
+  lr: 2.0e-4
+  grad_accum: 4
+  amp: true

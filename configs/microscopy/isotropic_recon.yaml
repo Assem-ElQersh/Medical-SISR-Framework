@@ -1,0 +1,37 @@
+# Fluorescence Microscopy — EDSR3D: anisotropic → isotropic (z ×4)
+modality: microscopy
+voxel_spacing: [4.0, 1.0, 1.0]
+
+model:
+  name: edsr3d
+  in_channels: 1
+  out_channels: 1
+  scale: [4, 1, 1]
+  features: 48
+  num_blocks: 12
+  res_scale: 0.1
+  dropout_p: 0.1
+  upsampler: voxel_shuffle
+
+data:
+  root: data/bbbc
+  patch_size_3d: 48
+  batch_size: 4
+  normalize: percentile
+
+losses:
+  pixel:
+    type: L1
+    weight: 1.0
+  ssim:
+    weight: 0.1
+  physics:
+    type: psf
+    weight: 0.3
+
+train:
+  trainer: psnr
+  epochs: 150
+  lr: 2.0e-4
+  grad_accum: 4
+  amp: true

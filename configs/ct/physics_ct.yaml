@@ -1,0 +1,36 @@
+# CT — Physics-aware: UnrolledSR3D with CT noise model
+modality: ct
+voxel_spacing: [2.5, 0.7, 0.7]
+
+model:
+  name: unrolled_sr3d
+  in_channels: 1
+  out_channels: 1
+  scale: [4, 1, 1]
+  num_stages: 8
+  prox_layers: 5
+  prox_features: 32
+  dropout_p: 0.0
+
+data:
+  root: data/lidc
+  patch_size_3d: 32
+  batch_size: 4
+  normalize: hu_window
+  hu_center: 40.0
+  hu_width: 400.0   # abdomen window
+
+losses:
+  pixel:
+    type: L2
+    weight: 1.0
+  physics:
+    type: physics
+    weight: 1.0
+
+train:
+  trainer: physics
+  epochs: 100
+  lr: 1.0e-4
+  grad_accum: 4
+  amp: true

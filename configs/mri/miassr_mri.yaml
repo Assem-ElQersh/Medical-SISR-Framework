@@ -1,0 +1,40 @@
+# MRI — MIASSR arbitrary-scale SR
+# Supports any (sd, sh, sw) at inference without retraining.
+
+modality: mri
+voxel_spacing: [1.0, 1.0, 1.0]   # isotropic — MIASSR handles any spacing
+
+model:
+  name: miassr
+  in_channels: 1
+  out_channels: 1
+  scale: [4, 1, 1]          # training scale; inference can use any scale
+  features: 64
+  num_enc_blocks: 16
+  mlp_hidden: 256
+  mlp_layers: 5
+  dropout_p: 0.1
+
+data:
+  root: data/ixi
+  patch_size_3d: 32
+  batch_size: 4
+  normalize: zscore
+
+losses:
+  pixel:
+    type: L1
+    weight: 1.0
+  ssim:
+    weight: 0.1
+
+train:
+  trainer: psnr
+  epochs: 200
+  lr: 1.0e-4
+  grad_accum: 4
+  amp: true
+
+# Inference: override scale freely
+# python infer.py --config configs/mri/miassr_mri.yaml \
+#   model.scale=[2,2,2] --input volume.nii.gz

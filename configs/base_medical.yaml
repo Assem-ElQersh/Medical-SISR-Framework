@@ -1,0 +1,65 @@
+# Base medical SR config — all modality-specific configs inherit from this.
+# Override only what differs from these defaults.
+
+modality: mri            # mri | ct | pet | microscopy | oct
+voxel_spacing: [1.0, 1.0, 3.0]   # anisotropic (mm): z is often thicker in MRI
+
+model:
+  name: edsr3d
+  in_channels: 1
+  out_channels: 1
+  scale: [4, 1, 1]          # (sd, sh, sw) — z-axis x4 by default
+  features: 64
+  num_blocks: 16
+  res_scale: 0.1
+  dropout_p: 0.1            # enables MC-Dropout uncertainty at inference
+  upsampler: voxel_shuffle  # voxel_shuffle | trilinear
+
+data:
+  patch_size_3d: 32         # cubic patch edge length (voxels)
+  batch_size: 4
+  num_workers: 4
+  pin_memory: true
+  normalize: zscore         # zscore | percentile | minmax | hu_window
+  foreground_threshold: 0.1 # min mean intensity for foreground patch sampling
+  augmentation:
+    rotation_deg: 15        # ±15° — anatomy must stay realistic
+    elastic: true
+    elastic_sigma: 5.0
+    elastic_alpha: 50.0
+    gamma_range: [0.7, 1.5]
+    flip_axes: [0]          # only z-flip (anatomically plausible for brain)
+    bias_field: true
+    bias_field_order: 3
+
+losses:
+  pixel:
+    type: L1
+    weight: 1.0
+  ssim:
+    weight: 0.1
+  physics:
+    type: null              # kspace | psf | ct_fwd | null
+    weight: 0.5
+  uncertainty:
+    type: nll               # negative log-likelihood; null to disable
+    weight: 0.01
+
+train:
+  epochs: 100
+  lr: 2.0e-4
+  lr_scheduler: cosine      # cosine | step | plateau
+  warmup_epochs: 5
+  grad_accum: 4             # gradient accumulation steps (for 4GB VRAM)
+  amp: true                 # automatic mixed precision
+  clip_grad_norm: 1.0
+  save_every: 10            # checkpoint every N epochs
+  val_every: 5
+  log_interval: 100         # iterations between log entries
+
+inference:
+  patch_size_3d: 32
+  overlap: 0.5              # overlap fraction for sliding window
+  batch_size: 1
+  uncertainty: false        # output variance map alongside SR
+  n_mc_samples: 16          # MC-Dropout forward passes
